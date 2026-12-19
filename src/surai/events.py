@@ -16,6 +16,10 @@ from .court.model import project
 
 MIN_ANGLE = 40.0  # degrees of direction change
 WINDOW_S = 0.1  # seconds before/after used for direction estimation
+SERVE_CHECK_DIRECTION = False  # also require the served ball to head for the other side (tested: lowers recall)
+SERVE_ZONE_M = 2.5  # a server stands within this distance of the baseline (inside or behind)
+BOUNCE_MARGIN_X = 2.5  # bounces further than this beside the doubles lines are dropped
+BOUNCE_MARGIN_Y = 5.0  # ... or further than this behind a baseline
 
 
 @dataclass
@@ -27,6 +31,7 @@ class Event:
     player: str | None = None
     inside: bool | None = None  # bounce inside the doubles court
     speed_kmh: float | None = None  # rough ball speed just after a hit (ground-plane projection)
+    serve: bool = False  # hit preceded by a toss above the head of a player near the baseline
 
 
 def _direction_changes(xy: np.ndarray, k: int, min_move: float) -> list[tuple[int, float]]:
@@ -77,13 +82,15 @@ def detect_events(xy: np.ndarray, players: list[dict], courts: list, frame_heigh
         p = xy[t]
         court = courts[t]
         player = _near_player(p, players[t]) if t < len(players) else None
+        before = xy[t] - xy[t - k]
+        after = xy[t + k] - xy[t]
+        falling_rising = before[1] > 0 and after[1] < before[1] * 0.3
         if player is not None:
             ev = Event("hit", t, (float(p[0]), float(p[1])), player=player)
             ev.speed_kmh = _speed_after(xy, t, court, fps)
+            ev.serve = _is_serve(xy, t, players[t][player], fps)
         else:
-            before = xy[t] - xy[t - k]
-            after = xy[t + k] - xy[t]
-            if not (before[1] > 0 and after[1] < before[1] * 0.3):
+            if not falling_rising:
                 continue  # not falling-then-rising: likely a net cord or a tracking glitch
             ev = Event("bounce", t, (float(p[0]), float(p[1])))
         if court is not None:
@@ -91,10 +98,42 @@ def detect_events(xy: np.ndarray, players: list[dict], courts: list, frame_heigh
             ev.court = (float(c[0]), float(c[1]))
             if ev.type == "bounce":
                 ev.inside = bool(-0.05 <= c[0] <= model.WIDTH + 0.05 and -0.05 <= c[1] <= model.LENGTH + 0.05)
-                if not (-6 <= c[0] <= model.WIDTH + 6 and -8 <= c[1] <= model.LENGTH + 8):
-                    continue  # projected far off court: not a real bounce
+                if not (-BOUNCE_MARGIN_X <= c[0] <= model.WIDTH + BOUNCE_MARGIN_X
+                        and -BOUNCE_MARGIN_Y <= c[1] <= model.LENGTH + BOUNCE_MARGIN_Y):
+                    continue  # far off this court (often a ball on the next court)
         events.append(ev)
     return events
+
+
+def _is_serve(xy: np.ndarray, t: int, det, fps: float) -> bool:
+    """A serve: the player stands near a baseline and the ball went up above the head just before."""
+    if det is None:
+        return False
+    y = det.court[1]
+    if not (y < SERVE_ZONE_M or y > model.LENGTH - SERVE_ZONE_M):
+        return False
+    x1, y1, x2, y2 = det.box
+    lo = max(0, t - int(1.5 * fps))
+    seg = xy[lo:t - 1]
+    seg = seg[~np.isnan(seg[:, 0])]
+    if len(seg) < 4:
+        return False
+    w = x2 - x1
+    above = seg[(seg[:, 1] < y1) & (seg[:, 0] > x1 - w) & (seg[:, 0] < x2 + w)]
+    if len(above) < 3:
+        return False
+    if not SERVE_CHECK_DIRECTION:
+        return True
+    # After the hit the ball must head for the other side: up the image for the near server,
+    # down the image for the far server.
+    k = int(0.3 * fps)
+    after = xy[t + 1:t + 1 + k]
+    after = after[~np.isnan(after[:, 0])]
+    if len(after) < 2:
+        return False
+    dy = after[-1, 1] - xy[t, 1]
+    h = y2 - y1
+    return dy < -0.5 * h if y > model.NET_Y else dy > 0.3 * h
 
 
 def _speed_after(xy: np.ndarray, t: int, court, fps: float, window_s: float = 0.25) -> float | None:
@@ -124,17 +163,22 @@ class Rally:
 
 
 def detect_rallies(events: list[Event], fps: float, n_frames: int, min_speed_kmh: float = 45.0,
-                   max_gap_s: float = 5.0, min_shots: int = 2, pre_s: float = 1.0, post_s: float = 2.0) -> list[Rally]:
+                   max_gap_s: float = 5.0, min_shots: int = 2, pre_s: float = 1.0, post_s: float = 2.0,
+                   use_serves: bool = True, fault_gap_s: float = 4.0) -> list[Rally]:
     """Rallies are chains of real shots that alternate between the two sides of the net.
 
     Between points players feed balls to each other gently; those slow "hits" are ignored, and a
     hit from the same side as the previous shot (impossible in a rally) ends the chain unless it
     is a near-duplicate detection of the same shot.
     """
-    shots = [e for e in events if e.type == "hit" and e.player and (e.speed_kmh or 0) >= min_speed_kmh]
+    shots = [e for e in events if e.type == "hit" and e.player
+             and ((use_serves and e.serve) or (e.speed_kmh or 0) >= min_speed_kmh)]
     chains: list[list[Event]] = []
     for e in shots:
         side = e.player.split("_")[0]
+        if e.serve and use_serves and chains and (e.frame - chains[-1][-1].frame) / fps > 1.0:
+            chains.append([e])  # a serve starts a new point
+            continue
         if chains:
             last = chains[-1][-1]
             gap = (e.frame - last.frame) / fps
@@ -147,11 +191,13 @@ def detect_rallies(events: list[Event], fps: float, n_frames: int, min_speed_kmh
         chains.append([e])
     windows: list[list[int]] = []  # [start, end, shots]
     for ch in chains:
-        if len(ch) < min_shots:
+        if len(ch) < min_shots and not (use_serves and ch[0].serve):
             continue
         start = max(0, ch[0].frame - int(pre_s * fps))
         end = min(n_frames, ch[-1].frame + int(post_s * fps))
-        if windows and start <= windows[-1][1]:
+        gap = (start - windows[-1][1]) / fps if windows else None
+        fault = windows and windows[-1][2] == 1 and ch[0].serve and gap is not None and gap < fault_gap_s
+        if windows and (start <= windows[-1][1] or fault):
             # Overlapping windows: a missed hit split one rally into two chains.
             windows[-1][1] = max(windows[-1][1], end)
             windows[-1][2] += len(ch)

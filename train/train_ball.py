@@ -165,7 +165,7 @@ def main() -> int:
         loss.backward()
         opt.step()
         sched.step()
-        if it % 100 == 0:
+        if it % 50 == 0:
             print(f"iter {it} loss {float(loss):.5f} ({(time.time() - t0) / it:.2f} s/iter)", flush=True)
         if it % args.eval_every == 0 or it == args.iters:
             history.append({"iter": it, **validate(model, val, device)})
