@@ -1,0 +1,37 @@
+key,label,note
+attack_FHEqQ7D2nhM#0,uncertain,low camera; far half too compressed to judge the far baseline against the net tape
+attack_FHEqQ7D2nhM#1,uncertain,low camera; far half too compressed to judge the far baseline against the net tape
+attack_FHEqQ7D2nhM#2,uncertain,low camera; far half too compressed to judge the far baseline against the net tape
+attack_FHEqQ7D2nhM#3,uncertain,low camera; far half too compressed to judge the far baseline against the net tape
+attack_FHEqQ7D2nhM#4,uncertain,low camera; far half too compressed to judge the far baseline against the net tape
+attack_FHEqQ7D2nhM#5,uncertain,low camera; far half too compressed to judge the far baseline against the net tape
+joon_e-TjkhkTg0U#0,correct,
+joon_e-TjkhkTg0U#1,correct,
+joon_e-TjkhkTg0U#2,correct,
+joon_e-TjkhkTg0U#3,correct,
+joon_e-TjkhkTg0U#4,correct,
+joon_e-TjkhkTg0U#5,correct,
+kata_rkjwKQN-8o0#0,correct,
+kata_rkjwKQN-8o0#1,correct,
+kata_rkjwKQN-8o0#2,wrong,camera framing changed inside the 4 s window; lines placed on the stands
+kata_rkjwKQN-8o0#3,correct,
+kata_rkjwKQN-8o0#4,correct,
+kata_rkjwKQN-8o0#5,correct,
+yame_A0O4rAmklf8#0,correct,checked at full resolution for #1 (net tape case)
+yame_A0O4rAmklf8#1,correct,checked at full resolution for #1 (net tape case)
+yame_A0O4rAmklf8#2,correct,checked at full resolution for #1 (net tape case)
+yame_A0O4rAmklf8#3,correct,checked at full resolution for #1 (net tape case)
+yame_A0O4rAmklf8#4,correct,checked at full resolution for #1 (net tape case)
+yame_A0O4rAmklf8#5,correct,checked at full resolution for #1 (net tape case)
+yame_DRrzFbubBRs#0,correct,
+yame_DRrzFbubBRs#1,correct,
+yame_DRrzFbubBRs#2,correct,
+yame_DRrzFbubBRs#3,correct,
+yame_DRrzFbubBRs#4,correct,
+yame_DRrzFbubBRs#5,correct,
+yangu_2b0lXKj83bo#0,correct,
+yangu_2b0lXKj83bo#1,correct,
+yangu_2b0lXKj83bo#2,correct,
+yangu_2b0lXKj83bo#3,correct,
+yangu_2b0lXKj83bo#4,correct,
+yangu_2b0lXKj83bo#5,correct,

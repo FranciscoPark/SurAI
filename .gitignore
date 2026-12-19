@@ -1,0 +1,23 @@
+# Never commit downloaded videos, extracted frames, outputs or weights (public repo).
+data/
+outputs/
+surai_out/
+*.mp4
+*.mkv
+*.webm
+*.m4a
+*.pth
+*.pt
+*.pth.tar
+*.onnx
+*.ckpt
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+# local tool state
+.claude/
+.DS_Store
