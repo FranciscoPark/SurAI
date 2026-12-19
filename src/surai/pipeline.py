@@ -96,7 +96,7 @@ def analyze(video: str, out_dir: str, start: float = 0.0, duration: float | None
     t0 = time.time()
     log("3/4 ball track, events, rallies")
     max_step = 0.12 * info.width * 30.0 / info.fps
-    raw = ball_track.select(ball_cands[:n], max_step)
+    raw = ball_track.select(ball_track.suppress_static(ball_cands[:n]), max_step)
     ball_xy, interp = ball_track.clean(raw, max_step, static_frames=int(round(0.5 * info.fps)),
                                        static_px=0.008 * info.width)
     for k in range(n):  # no court -> no analysis for that frame

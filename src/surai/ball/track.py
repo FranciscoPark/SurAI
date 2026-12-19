@@ -5,6 +5,33 @@ from __future__ import annotations
 import numpy as np
 
 
+def suppress_static(candidates: list[list[tuple[float, float, float]]], radius: float = 6.0,
+                    frac: float = 0.15, window: int = 300) -> list[list[tuple[float, float, float]]]:
+    """Drop candidates at spots that keep firing (scoreboards, logos, lights).
+
+    Within each block of ``window`` frames, a candidate is dropped when candidates appear within
+    ``radius`` pixels of it in more than ``frac`` of the frames. Without this the tracker can lock on
+    such a spot and never pick the real ball.
+    """
+    out = []
+    for b in range(0, len(candidates), window):
+        block = candidates[b:b + window]
+        pts = [(f, c[0], c[1]) for f, cs in enumerate(block) for c in cs]
+        if not pts:
+            out.extend(block)
+            continue
+        arr = np.array(pts)
+        limit = frac * len(block)
+        for cs in block:
+            keep = []
+            for c in cs:
+                near = arr[np.hypot(arr[:, 1] - c[0], arr[:, 2] - c[1]) < radius]
+                if len(np.unique(near[:, 0])) <= limit:
+                    keep.append(c)
+            out.append(keep)
+    return out
+
+
 def select(candidates: list[list[tuple[float, float, float]]], max_step: float) -> np.ndarray:
     """Pick at most one candidate per frame, preferring continuity with the recent path.
 

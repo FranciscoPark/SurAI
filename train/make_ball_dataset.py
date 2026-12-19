@@ -29,6 +29,7 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "tools"))
 
 from ballgt import link, motion_candidates  # noqa: E402
+
 from surai import weights  # noqa: E402
 from surai.ball import INPUT_H, INPUT_W, BallDetector  # noqa: E402
 from surai.players import PlayerDetector  # noqa: E402

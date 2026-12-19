@@ -47,7 +47,7 @@ def predict(video: Path, start: float, duration: float, det: BallDetector) -> tu
             cands.extend(det.candidates(hm, frames[0].shape[:2]) for hm in hms)
     cands += [[] for _ in range(len(frames) - len(cands))]
     max_step = 0.12 * info.width * 30.0 / info.fps
-    raw = ball_track.select(cands, max_step)
+    raw = ball_track.select(ball_track.suppress_static(cands), max_step)
     xy, _ = ball_track.clean(raw, max_step, static_frames=int(round(0.5 * info.fps)), static_px=0.008 * info.width)
     offset = int(round((start - s0) * info.fps))
     return xy, offset, info.width
