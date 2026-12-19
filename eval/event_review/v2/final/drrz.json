@@ -1,0 +1,50 @@
+{
+"analysis": "base_yame_DRrzFbubBRs",
+"video": "yame_DRrzFbubBRs.mp4",
+"segments": [
+[
+0,
+900
+]
+],
+"hit": [
+48,
+152,
+189,
+251,
+264,
+296,
+353,
+388,
+407,
+531,
+567,
+623,
+828,
+857
+],
+"bounce": {
+"72": "in",
+"238": "in",
+"482": "in",
+"848": "in"
+},
+"ignore": [
+92,
+174,
+279,
+664,
+701,
+709,
+720,
+733,
+737,
+743,
+748,
+756,
+761,
+766,
+772
+],
+"note": "Whole 30 s clip. 709-772: a player bouncing the ball by hand before serving (ignored)."
+}

@@ -1,0 +1,76 @@
+{
+"analysis": "val_a0o4",
+"video": "yame_A0O4_60_360.mp4",
+"segments": [
+[
+180,
+420
+],
+[
+645,
+885
+],
+[
+1155,
+1395
+],
+[
+1455,
+1695
+],
+[
+2010,
+2250
+],
+[
+2475,
+2715
+],
+[
+2925,
+3165
+]
+],
+"hit": [
+250,
+305,
+684,
+758,
+790,
+1177,
+1211,
+1248,
+1478,
+1586,
+1612,
+2011,
+2021,
+2079,
+2102,
+2490,
+2549,
+2612,
+3029,
+3048
+],
+"bounce": {
+"1291": "in",
+"2168": "?"
+},
+"ignore": [
+1515,
+1553,
+1637,
+1641,
+2511,
+2529,
+2619,
+2627,
+2660,
+2664,
+3002,
+3117,
+3136
+],
+"note": "Candidates = permissive ball-track turns + pipeline events in the 8 s before score changes 15.0-106.5 s; each judged from crops. Many volleys, few visible bounces at night."
+}

@@ -1,0 +1,49 @@
+{
+"analysis": "base_yangu_2b0lXKj83bo",
+"video": "yangu_2b0lXKj83bo.mp4",
+"segments": [
+[
+0,
+900
+]
+],
+"hit": [
+76,
+105,
+117,
+156,
+171,
+217,
+234,
+269,
+311,
+347,
+495,
+528,
+548,
+722,
+748
+],
+"bounce": {
+"20": "in",
+"144": "in",
+"204": "in"
+},
+"ignore": [
+11,
+25,
+65,
+193,
+222,
+246,
+256,
+260,
+299,
+333,
+338,
+481,
+712,
+895
+],
+"note": "Whole 30 s clip; candidates = permissive turns + pipeline events, judged from crops."
+}

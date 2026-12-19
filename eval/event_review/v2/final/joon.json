@@ -1,0 +1,35 @@
+{
+"video": "joon_e-TjkhkTg0U.mp4",
+"segments": [
+[
+360,
+830
+]
+],
+"hit": [
+367,
+415,
+447,
+523,
+566,
+625,
+664,
+713,
+775,
+821
+],
+"bounce": {
+"395": "in",
+"507": "in",
+"555": "in",
+"610": "in",
+"657": "in",
+"705": "in"
+},
+"ignore": [
+750,
+770
+],
+"note": "0-359 is dead time between points. 750/770: ball near the back fence, bounce position unclear.",
+"analysis": "base_joon_e-TjkhkTg0U"
+}
