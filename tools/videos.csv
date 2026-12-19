@@ -20,3 +20,5 @@ t_W8W0ReQn790,https://www.youtube.com/watch?v=W8W0ReQn790,150,210,train,"순천�
 t_VRxOE2baJ9o,https://www.youtube.com/watch?v=VRxOE2baJ9o,150,210,train,"동호인 경기 (야메테니스)."
 t_HHGnnQ9oJU,https://www.youtube.com/watch?v=-HHGnnQ9oJU,300,360,train,"Section of the dev video used for ball training (cut from the full download)."
 t_rkjwKQN-8o0,https://www.youtube.com/watch?v=rkjwKQN-8o0,120,150,train,"Dev KATA clip; held out as the validation video of ball fine-tuning."
+final_RxxPF5OlNl8,https://www.youtube.com/watch?v=RxxPF5OlNl8,300,600,validation,"김해시장기 마스터즈부 16강 (야메테니스). Second rally validation video; low, moving camera."
+final_Y_fKJSZIhmo,https://www.youtube.com/watch?v=Y_fKJSZIhmo,300,420,eval,"통영이순신장군배 마스터즈부 32강 (야메테니스). Used for the shot-speed plausibility check."
