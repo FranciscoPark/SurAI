@@ -92,3 +92,14 @@ def test_rallies_chain_alternating_fast_shots():
     rallies = detect_rallies(evs, fps, 2000)
     assert [(r.hits) for r in rallies] == [4, 2]
     assert rallies[0].start < 300 < 420 < rallies[0].end <= 900
+
+
+def test_suppress_static_lets_the_ball_win():
+    n = 60
+    path = [(100 + 10 * f, 300 - 2 * f) for f in range(n)]
+    # A scoreboard spot fires in every frame with a higher score than the ball.
+    cands = [[(900.0, 60.0, 0.95), (x, y, 0.6)] for x, y in path]
+    kept = track.suppress_static(cands)
+    assert all(len(cs) == 1 and cs[0][0] != 900.0 for cs in kept)
+    raw = track.select(kept, max_step=60)
+    assert np.nanmax(np.abs(raw[:, 0] - np.array([p[0] for p in path]))) < 1

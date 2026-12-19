@@ -83,17 +83,40 @@ surai court frame.jpg -o court.jpg
    - 공이 이어서 보이는 구간을 랠리로 묶습니다.
 5. **그리기** (`src/surai/render.py`): 결과 영상과 미니맵을 그립니다.
 
-## 정확도 (직접 만든 평가 세트 기준)
+## 정확도 (직접 만든 평가 세트 기준, v0.3)
 
-자세한 내용은 [docs/EVAL.md](docs/EVAL.md)에 있습니다. 사전학습 가중치를 그대로 쓴 v0.2.0 기준입니다.
+자세한 내용은 [docs/EVAL.md](docs/EVAL.md)에 있습니다.
 
 | 항목 | 결과 |
 |---|---|
-| 코트 인식(실제 영상 30장 검수) | 29/30 정확 |
-| 선수 4명 감지(16장 검수) | 62/64 자리 정확, 잘못 그린 상자 0개 |
-| 랠리 구간(점수판 기준) | 개발용 영상 재현율 0.73 / 정밀도 0.80, 검증용 영상 0.52 / 0.93 |
-| 공 위치, 타구, 바운스 | **아직 측정하지 못함**(정답 라벨 없음) |
-| 처리 속도 | 720p 30fps 영상 기준 Apple M4에서 초당 약 12프레임(영상 길이의 약 2.5배 시간) |
+| 코트 인식(실제 영상 30장 검수) | 30/30 |
+| 선수 4명 감지(16장 검수) | 62/64 자리 |
+| 공 위치(4개 클립 검수, 8px 이내) | F1 0.967 |
+| 타구 / 바운스 | F1 0.816 / 0.667, 바운스 안·밖 5/5 |
+| 랠리 구간(검증 영상, 점수판 기준) | 재현율 0.78, 정밀도 0.91 |
+| 처리 속도 | 720p 기준 Apple M4에서 초당 약 18프레임(60fps 영상은 30fps로 처리) |
+
+## 데이터 위치
+
+영상, 프레임, 가중치, 결과 영상은 저장소에 넣지 않고 `~/surai-data`에 둡니다.
+
+| 폴더 | 내용 |
+|---|---|
+| `~/surai-data/videos/` | 개발·평가용 영상(`tools/videos.csv`), `train/`에는 학습용 60초 구간 |
+| `~/surai-data/eval/` | 공 평가 타일과 실행 결과(`ball/`, `ball_runs/`), 이벤트 후보(`events/`), 코트 평가 |
+| `~/surai-data/train/ball/` | 공 의사라벨 데이터셋(512×288 프레임과 `labels.json`) |
+| `~/surai-data/weights/` | WASB 원래 가중치, 미세조정 시험 가중치(`wasb_ft_v1.pth.tar`, 채택하지 않음, 공개하지 않음) |
+| `~/surai-data/outputs/` | 분석 결과(JSON, 오버레이, 하이라이트) |
+
+공 모델 미세조정을 다시 하려면 다음을 실행합니다.
+
+```bash
+python train/make_ball_dataset.py ~/surai-data/videos/train/*.mp4 --out ~/surai-data/train/ball
+python train/train_ball.py --data ~/surai-data/train/ball --out ~/surai-data/weights/wasb_ft.pth.tar \
+    --val-video t_rkjwKQN-8o0 --iters 1500
+python eval/eval_ball.py --videos ~/surai-data/videos --out ~/surai-data/eval/ball_runs/ft \
+    --weights ~/surai-data/weights/wasb_ft.pth.tar
+```
 
 ## 개발
 

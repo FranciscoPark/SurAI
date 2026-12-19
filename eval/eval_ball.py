@@ -87,8 +87,6 @@ def evaluate(videos: Path, det: BallDetector, out: Path, sheets: bool) -> dict:
                 elif has:
                     if verdict == "no":
                         fp += 1
-                    elif verdict == "ball":
-                        tp += 1
                     else:
                         unverified.append((f, p))
         if sheets and unverified:
