@@ -1,0 +1,44 @@
+{
+"analysis": "f_final_-DETPuLqGGs_200-290",
+"video": "final_-DETPuLqGGs_200-290.mp4",
+"kinds": [
+"bounce"
+],
+"segments": [
+[
+0,
+2700
+]
+],
+"hit": [],
+"bounce": {
+"35": "?",
+"198": "?",
+"549": "?",
+"803": "?",
+"1180": "?",
+"1248": "?",
+"1647": "?",
+"1685": "?",
+"1846": "?",
+"2013": "?",
+"2088": "?",
+"2210": "?",
+"2421": "?",
+"2535": "?",
+"2677": "?"
+},
+"ignore": [
+125,
+167,
+205,
+395,
+604,
+648,
+747,
+1769,
+2289,
+2608
+],
+"note": "Bounce-only set; candidates = bounce-shaped track turns (>=15 deg) + pipeline bounces, judged from crops."
+}

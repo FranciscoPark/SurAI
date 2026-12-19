@@ -1,0 +1,40 @@
+{
+"analysis": "f_final_Y_fKJSZIhmo_300-420",
+"video": "final_Y_fKJSZIhmo_300-420.mp4",
+"kinds": [
+"bounce"
+],
+"segments": [
+[
+0,
+3600
+]
+],
+"hit": [],
+"bounce": {
+"151": "?",
+"248": "?",
+"341": "?",
+"684": "?",
+"1147": "?",
+"1419": "?",
+"1477": "?",
+"1953": "?",
+"2020": "?",
+"2685": "?",
+"2825": "?",
+"2896": "?"
+},
+"ignore": [
+425,
+1738,
+2166,
+3105,
+3247,
+1769,
+1779,
+1787,
+3092
+],
+"note": "Bounce-only label set: candidates = bounce-shaped track turns (>=15 deg, down then up) + pipeline bounces over the whole 120 s; judged from crops. Only bounces are scored. In/out calls not judged ('in' placeholder is not used for in/out scoring)."
+}

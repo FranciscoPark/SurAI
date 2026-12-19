@@ -110,8 +110,14 @@ def candidates(args) -> None:
     r, info, xy, H = _load(args.analysis, args.video)
     fps = info.fps
     f0, f1 = int(args.from_s * fps), min(int(args.to_s * fps), len(xy))
-    cands = set(t for t in turns(xy) if f0 <= t < f1)
-    cands |= {e["frame"] for e in r["events"] if f0 <= e["frame"] < f1}
+    if args.bounce_only:
+        # Bounce-shaped turns only: the ball moves down the image, then up (looser than the pipeline).
+        cands = {t for t in turns(xy, min_angle=15.0) if f0 <= t < f1 and t >= 3 and t + 3 < len(xy)
+                 and xy[t][1] - xy[t - 3][1] > 0 and xy[t + 3][1] - xy[t][1] < 0}
+        cands |= {e["frame"] for e in r["events"] if e["type"] == "bounce" and f0 <= e["frame"] < f1}
+    else:
+        cands = set(t for t in turns(xy) if f0 <= t < f1)
+        cands |= {e["frame"] for e in r["events"] if f0 <= e["frame"] < f1}
     merged = []
     for c in sorted(cands):
         if not merged or c - merged[-1] > 2:
@@ -171,6 +177,7 @@ def main() -> int:
     ap.add_argument("--window", type=float, default=3.0)
     ap.add_argument("--every", type=int, default=3)
     ap.add_argument("--frames", default="")
+    ap.add_argument("--bounce-only", action="store_true", help="candidates: only bounce-shaped turns")
     args = ap.parse_args()
     {"sheets": sheets, "crops": crops, "candidates": candidates}[args.cmd](args)
     return 0

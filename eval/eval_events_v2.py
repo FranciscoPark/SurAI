@@ -62,6 +62,9 @@ def score_file(lab: dict, r: dict) -> dict:
     rep = {}
     inout = [0, 0]
     for kind in ("hit", "bounce"):
+        if kind not in lab.get("kinds", ["hit", "bounce"]):
+            rep[kind] = {"tp": 0, "fp": 0, "fn": 0}
+            continue
         gt = sorted(int(f) for f in (lab["hit"] if kind == "hit" else lab["bounce"]))
         pred = [e for e in r["events"] if e["type"] == kind and inside(e["frame"])]
         used, tp, fp = set(), 0, 0
