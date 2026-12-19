@@ -5,8 +5,8 @@ from __future__ import annotations
 import json
 import pickle
 import time
-from functools import partial
 from dataclasses import asdict
+from functools import partial
 from pathlib import Path
 
 import numpy as np
@@ -89,7 +89,7 @@ def analyze(video: str, out_dir: str, start: float = 0.0, duration: float | None
         if courts[k] is None:
             ball_xy[k] = np.nan
     evs = events_mod.detect_events(ball_xy, players, courts, info.height, info.fps)
-    rallies = events_mod.detect_rallies(ball_xy, evs, info.fps, courts)
+    rallies = events_mod.detect_rallies(evs, info.fps, n)
     result = _build_result(info, segments, players, ball_xy, interp, evs, rallies, n)
     timing["events_s"] = time.time() - t0
 
@@ -147,22 +147,34 @@ def _build_result(info, segments, players, ball_xy, interp, evs, rallies, n) -> 
         ev_json.append(d)
     rally_json = [{**asdict(r), "start_s": round(r.start / fps, 2), "end_s": round(r.end / fps, 2)} for r in rallies]
 
-    stats = {"rallies": len(rallies), "hits": sum(e.type == "hit" for e in evs),
-             "bounces": sum(e.type == "bounce" for e in evs),
-             "bounces_out": sum(e.type == "bounce" and e.inside is False for e in evs),
+    in_rally = np.zeros(n, bool)
+    for r in rallies:
+        in_rally[r.start:r.end] = True
+    shots = [e for e in evs if e.type == "hit" and in_rally[e.frame] and (e.speed_kmh or 0) >= 30]
+    stats = {"rallies": len(rallies), "rally_shots": len(shots),
+             "rally_bounces": sum(e.type == "bounce" and in_rally[e.frame] for e in evs),
+             "hits_all": sum(e.type == "hit" for e in evs), "bounces_all": sum(e.type == "bounce" for e in evs),
              "ball_visible_ratio": round(len(ball_rows) / max(1, n), 3),
              "court_found_ratio": round(sum((min(s.end, n) - s.start) for s in segments if s.fit) / max(1, n), 3),
              "players": {}}
+    step = max(1, int(round(fps / 2)))  # positions are sampled every 0.5 s to suppress box jitter
     for slot in SLOTS:
         rows = players_json[slot]["rows"]
-        pos = np.array([[r[0], r[5], r[6]] for r in rows]) if rows else np.zeros((0, 3))
+        by_frame = {r[0]: (r[5], r[6]) for r in rows}
         dist = 0.0
-        for a, b in zip(pos[:-1], pos[1:]):
-            step = np.hypot(b[1] - a[1], b[2] - a[2])
-            if b[0] - a[0] <= 2 and step < 1.0:  # ignore re-seeding jumps
-                dist += step
-        stats["players"][slot] = {"seen_ratio": round(len(rows) / max(1, n), 3), "distance_m": round(dist, 1),
-                                  "hits": sum(e.type == "hit" and e.player == slot for e in evs)}
+        for r in rallies:
+            pts = []
+            for f0 in range(r.start, r.end, step):
+                window = [by_frame[f] for f in range(f0, min(f0 + step, r.end)) if f in by_frame]
+                if window:
+                    pts.append(np.median(np.array(window), axis=0))
+            for a, b in zip(pts[:-1], pts[1:]):
+                d = float(np.hypot(*(b - a)))
+                if d < 5.0:  # > 10 m/s is a tracking jump, not running
+                    dist += d
+        stats["players"][slot] = {"seen_ratio": round(len(rows) / max(1, n), 3),
+                                  "rally_distance_m": round(dist, 1),
+                                  "rally_shots": sum(e.player == slot for e in shots)}
     return {
         "version": __version__,
         "video": {"path": Path(info.path).name, "fps": fps, "width": info.width, "height": info.height,

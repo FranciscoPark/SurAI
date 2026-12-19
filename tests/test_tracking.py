@@ -2,7 +2,7 @@ import numpy as np
 
 from surai.ball import track
 from surai.court import model
-from surai.events import detect_events, detect_rallies
+from surai.events import Event, detect_events, detect_rallies
 from surai.players import SLOTS, Detection, PlayerTracker
 
 
@@ -72,5 +72,23 @@ def test_events_hit_and_bounce():
     assert any(t == "hit" and abs(f - 50) <= 2 for t, f in types), types
     bounce = next(e for e in evs if e.type == "bounce")
     assert bounce.inside is True and 0 <= bounce.court[0] <= model.WIDTH
-    rallies = detect_rallies(xy, evs, fps, courts, min_len_s=1.0)
-    assert len(rallies) == 1
+    hit = next(e for e in evs if e.type == "hit")
+    assert hit.speed_kmh is not None and hit.speed_kmh > 0
+
+
+def test_rallies_chain_alternating_fast_shots():
+    fps = 30.0
+
+    def hit(f, player, speed=80.0):
+        return Event("hit", f, (0.0, 0.0), player=player, speed_kmh=speed)
+
+    evs = [
+        hit(0, "near_1", 10), hit(40, "far_1", 10),  # gentle feeds between points: ignored
+        hit(300, "near_1"), hit(340, "far_2"), hit(380, "near_2"), hit(385, "near_2"),  # duplicate
+        hit(420, "far_1"),
+        hit(900, "far_1"), hit(940, "near_1"),  # next point
+        hit(1500, "near_2"),  # lone shot: not a rally
+    ]
+    rallies = detect_rallies(evs, fps, 2000)
+    assert [(r.hits) for r in rallies] == [4, 2]
+    assert rallies[0].start < 300 < 420 < rallies[0].end <= 900

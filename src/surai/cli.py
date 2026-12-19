@@ -36,7 +36,7 @@ def main(argv: list[str] | None = None) -> int:
                     ball_weights=args.ball_weights, render=not args.no_video,
                     reuse=args.reuse_detections)
         s = r["stats"]
-        print(f"rallies {s['rallies']}, hits {s['hits']}, bounces {s['bounces']}, "
+        print(f"rallies {s['rallies']}, rally shots {s['rally_shots']}, rally bounces {s['rally_bounces']}, "
               f"ball visible {s['ball_visible_ratio']:.0%}, court found {s['court_found_ratio']:.0%}")
         return 0
     if args.cmd == "court":

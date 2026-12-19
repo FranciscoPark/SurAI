@@ -34,13 +34,16 @@
   },
   "ball": {"columns": ["frame","x","y","interpolated"], "rows": [[12, 640.5, 300.2, 0], ...]},
   "events": [
-    {"type": "hit", "frame": 97, "time_s": 3.23, "xy": [x, y], "court": [cx, cy], "player": "near_2", "inside": null},
-    {"type": "bounce", "frame": 120, "time_s": 4.0, "xy": [x, y], "court": [cx, cy], "player": null, "inside": true}
+    {"type": "hit", "frame": 97, "time_s": 3.23, "xy": [x, y], "court": [cx, cy], "player": "near_2",
+     "inside": null, "speed_kmh": 72.5},  // speed_kmh: 타구 직후 대략 속도(공중의 공을 바닥에 투영한 값)
+    {"type": "bounce", "frame": 120, "time_s": 4.0, "xy": [x, y], "court": [cx, cy], "player": null,
+     "inside": true, "speed_kmh": null}
   ],
+  // 랠리 = 네트 양쪽이 번갈아 친 빠른 샷(약 45km/h 이상)의 연속. hits = 그 샷 수
   "rallies": [{"start": 0, "end": 450, "hits": 4, "bounces": 2, "start_s": 0.0, "end_s": 15.0}],
-  "stats": {"rallies": 4, "hits": 13, "bounces": 7, "bounces_out": 1, "ball_visible_ratio": 0.56,
-            "court_found_ratio": 1.0,
-            "players": {"far_1": {"seen_ratio": 0.8, "distance_m": 96.1, "hits": 3}}},
+  "stats": {"rallies": 64, "rally_shots": 480, "rally_bounces": 211, "hits_all": 630, "bounces_all": 326,
+            "ball_visible_ratio": 0.86, "court_found_ratio": 0.993,
+            "players": {"far_1": {"seen_ratio": 0.986, "rally_distance_m": 477.0, "rally_shots": 72}}},
   "timing": {"court_s": 20.2, "detect_s": 150.2, "events_s": 0.1, "render_s": 20.3, "processing_fps": 12.0}
 }
 ```

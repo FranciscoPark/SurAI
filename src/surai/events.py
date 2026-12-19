@@ -26,6 +26,7 @@ class Event:
     court: tuple[float, float] | None = None
     player: str | None = None
     inside: bool | None = None  # bounce inside the doubles court
+    speed_kmh: float | None = None  # rough ball speed just after a hit (ground-plane projection)
 
 
 def _direction_changes(xy: np.ndarray, k: int, min_move: float) -> list[tuple[int, float]]:
@@ -78,6 +79,7 @@ def detect_events(xy: np.ndarray, players: list[dict], courts: list, frame_heigh
         player = _near_player(p, players[t]) if t < len(players) else None
         if player is not None:
             ev = Event("hit", t, (float(p[0]), float(p[1])), player=player)
+            ev.speed_kmh = _speed_after(xy, t, court, fps)
         else:
             before = xy[t] - xy[t - k]
             after = xy[t + k] - xy[t]
@@ -95,6 +97,24 @@ def detect_events(xy: np.ndarray, players: list[dict], courts: list, frame_heigh
     return events
 
 
+def _speed_after(xy: np.ndarray, t: int, court, fps: float, window_s: float = 0.25) -> float | None:
+    """Ball speed over the first ``window_s`` after frame t, from ground-plane projected positions.
+
+    The ball is in the air, so this is only a rough figure (good enough to tell a real shot from
+    a gentle feed between points).
+    """
+    if court is None:
+        return None
+    k = max(2, int(round(window_s * fps)))
+    seg = xy[t + 1:t + 1 + k]
+    seg = seg[~np.isnan(seg[:, 0])]
+    if len(seg) < 2:
+        return None
+    c = project(court.H_inv, seg)
+    dist = np.linalg.norm(c[-1] - c[0])
+    return float(dist / ((len(seg) - 1) / fps) * 3.6)
+
+
 @dataclass
 class Rally:
     start: int
@@ -103,28 +123,42 @@ class Rally:
     bounces: int
 
 
-def detect_rallies(xy: np.ndarray, events: list[Event], fps: float, courts: list,
-                   max_gap_s: float = 1.5, min_len_s: float = 2.0, pad_s: float = 0.7) -> list[Rally]:
-    present = ~np.isnan(xy[:, 0])
-    present &= np.array([c is not None for c in courts], bool)
-    idx = np.nonzero(present)[0]
-    if len(idx) == 0:
-        return []
-    groups = []
-    s = p = idx[0]
-    for i in idx[1:]:
-        if i - p > max_gap_s * fps:
-            groups.append((s, p + 1))
-            s = i
-        p = i
-    groups.append((s, p + 1))
-    n = len(xy)
-    pad = int(pad_s * fps)
-    rallies = []
-    for s, e in groups:
-        hits = sum(1 for ev in events if ev.type == "hit" and s <= ev.frame < e)
-        bounces = sum(1 for ev in events if ev.type == "bounce" and s <= ev.frame < e)
-        if (e - s) < min_len_s * fps or hits + bounces < 2:
+def detect_rallies(events: list[Event], fps: float, n_frames: int, min_speed_kmh: float = 45.0,
+                   max_gap_s: float = 5.0, min_shots: int = 2, pre_s: float = 1.0, post_s: float = 2.0) -> list[Rally]:
+    """Rallies are chains of real shots that alternate between the two sides of the net.
+
+    Between points players feed balls to each other gently; those slow "hits" are ignored, and a
+    hit from the same side as the previous shot (impossible in a rally) ends the chain unless it
+    is a near-duplicate detection of the same shot.
+    """
+    shots = [e for e in events if e.type == "hit" and e.player and (e.speed_kmh or 0) >= min_speed_kmh]
+    chains: list[list[Event]] = []
+    for e in shots:
+        side = e.player.split("_")[0]
+        if chains:
+            last = chains[-1][-1]
+            gap = (e.frame - last.frame) / fps
+            same = side == last.player.split("_")[0]
+            if same and gap < 0.6:
+                continue  # duplicate of the same shot
+            if not same and gap <= max_gap_s:
+                chains[-1].append(e)
+                continue
+        chains.append([e])
+    windows: list[list[int]] = []  # [start, end, shots]
+    for ch in chains:
+        if len(ch) < min_shots:
             continue
-        rallies.append(Rally(max(0, s - pad), min(n, e + pad), hits, bounces))
+        start = max(0, ch[0].frame - int(pre_s * fps))
+        end = min(n_frames, ch[-1].frame + int(post_s * fps))
+        if windows and start <= windows[-1][1]:
+            # Overlapping windows: a missed hit split one rally into two chains.
+            windows[-1][1] = max(windows[-1][1], end)
+            windows[-1][2] += len(ch)
+        else:
+            windows.append([start, end, len(ch)])
+    rallies = []
+    for start, end, shots in windows:
+        bounces = sum(1 for ev in events if ev.type == "bounce" and start <= ev.frame < end)
+        rallies.append(Rally(start, end, shots, bounces))
     return rallies
