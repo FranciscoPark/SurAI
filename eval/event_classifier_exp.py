@@ -23,6 +23,7 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "eval"))
 
 from event_sheets import turns  # noqa: E402
+
 from surai.court import model  # noqa: E402
 from surai.court.model import project  # noqa: E402
 
@@ -93,12 +94,14 @@ def dataset(split: str, run: Path):
                 continue
             if any(np.isnan(xy[t + d][0]) for d in (-3, 0, 3)):
                 continue
-            near = lambda L: any(abs(t - g) <= TOL for g in L)  # noqa: E731
+            def near(L, t=t):
+                return any(abs(t - g) <= TOL for g in L)
+
             if near(hits) and "hit" in kinds:
                 cls = 1
             elif near(bounces):
                 cls = 2
-            elif near(ign) or "hit" not in kinds and False:
+            elif near(ign):
                 continue
             else:
                 cls = 0
