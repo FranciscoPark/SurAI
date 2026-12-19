@@ -93,8 +93,10 @@ def main() -> int:
     if review.exists():
         with open(review, newline="") as f:
             labels = {r["key"]: r["label"] for r in csv.DictReader(f)}
-        scored = [r for r in rows if labels.get(r["key"]) in ("correct", "wrong")]
-        correct = sum(1 for r in scored if r["found"] and labels[r["key"]] == "correct")
+        # correct: a court is visible and the fit was checked; reject: no single court in the window,
+        # so the right answer is "not found"; uncertain: could not be judged by eye.
+        scored = [r for r in rows if labels.get(r["key"]) in ("correct", "reject")]
+        correct = sum(1 for r in scored if r["found"] == (labels[r["key"]] == "correct"))
         report["real_accuracy"] = {"judged": len(scored), "correct": correct,
                                    "uncertain": sum(1 for v in labels.values() if v == "uncertain"),
                                    "accuracy": round(correct / max(1, len(scored)), 3)}

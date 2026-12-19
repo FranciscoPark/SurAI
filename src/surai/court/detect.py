@@ -222,14 +222,27 @@ def _plausible(H: np.ndarray, w: int, h: int) -> bool:
     quad = c.astype(np.float32)
     if not cv2.isContourConvex(quad.reshape(-1, 1, 2)):
         return False
+    # A court seen from behind the baseline keeps its corners near the frame.
+    if np.any(c[:, 0] < -0.75 * w) or np.any(c[:, 0] > 1.75 * w) or np.any(c[:, 1] < -0.5 * h) \
+            or np.any(c[:, 1] > 1.6 * h):
+        return False
     far_w = np.linalg.norm(c[1] - c[0])
     near_w = np.linalg.norm(c[2] - c[3])
     # Camera stands behind the near baseline: the near side looks wider and lower.
-    if near_w < far_w * 0.9 or c[3, 1] <= c[0, 1] or c[2, 1] <= c[1, 1]:
+    if near_w < far_w * 1.25 or c[3, 1] <= c[0, 1] or c[2, 1] <= c[1, 1]:
         return False
     if near_w > w * 6 or far_w < w * 0.05 or near_w < w * 0.25:
         return False
     if cv2.contourArea(quad) < 0.04 * w * h:
+        return False
+    # Both baselines look roughly horizontal, and the court spans a good part of the frame height.
+    for a, b in ((c[0], c[1]), (c[3], c[2])):
+        if abs(b[1] - a[1]) > 0.35 * abs(b[0] - a[0]):
+            return False
+    if min(c[2, 1], c[3, 1]) - max(c[0, 1], c[1, 1]) < 0.15 * h:
+        return False
+    frame = np.array([[0, 0], [w, 0], [w, h], [0, h]], np.float32)
+    if cv2.intersectConvexConvex(quad, frame)[0] < 0.08 * w * h:
         return False
     return True
 
@@ -275,6 +288,58 @@ def evaluate(H: np.ndarray, mask: np.ndarray, unknown: np.ndarray | None = None)
     if judge.sum() == 0:
         return 0.0, float(ok.mean())
     return float(on[judge].mean()), float(ok.mean())
+
+
+def supported_lines(H: np.ndarray, mask: np.ndarray, unknown: np.ndarray | None = None,
+                    min_on: float = 0.5) -> int:
+    """How many of the 9 painted court lines are individually confirmed by line pixels.
+
+    A wrong homography can still put many projected points on some bright structure (the net,
+    a banner, the stands); it rarely lines up with most of the individual court lines.
+    """
+    h, w = mask.shape
+    m = cv2.dilate(mask, np.ones((5, 5), np.uint8))
+    count = 0
+    for (x1, y1), (x2, y2) in model.LINES.values():
+        t = np.linspace(0, 1, 60)
+        p = model.project(H, np.stack([x1 + (x2 - x1) * t, y1 + (y2 - y1) * t], axis=1))
+        ok = np.isfinite(p).all(1) & (p[:, 0] >= 0) & (p[:, 0] < w) & (p[:, 1] >= 0) & (p[:, 1] < h)
+        if ok.sum() < 10:
+            continue
+        pi = p[ok].astype(int)
+        on = m[pi[:, 1], pi[:, 0]] > 0
+        if unknown is not None:
+            judge = (unknown[pi[:, 1], pi[:, 0]] == 0) | on
+            if judge.sum() < 10:
+                continue
+            on = on[judge]
+        if on.mean() >= min_on:
+            count += 1
+    return count
+
+
+MIN_LINES = 5
+MAX_UNEXPLAINED = 0.6
+
+
+def unexplained_ratio(H: np.ndarray, mask: np.ndarray) -> float:
+    """Share of line pixels inside the projected court that no court line explains.
+
+    A real court surface is clean between its lines; a wrong fit laid over a fence, stands or
+    a crowd contains lots of other bright structure.
+    """
+    h, w = mask.shape
+    area = np.zeros_like(mask)
+    cv2.fillPoly(area, [model.project(H, model.CORNERS).astype(np.int32)], 255)
+    lines = np.zeros_like(mask)
+    t = max(6, w // 150)
+    for a, b in model.LINES.values():
+        p = model.project(H, np.array([a, b]))
+        cv2.line(lines, tuple(np.round(p[0]).astype(int)), tuple(np.round(p[1]).astype(int)), 255, t)
+    inside = (mask > 0) & (area > 0)
+    if inside.sum() == 0:
+        return 1.0
+    return float(((lines == 0) & inside).sum() / inside.sum())
 
 
 def detect(img: np.ndarray) -> CourtFit | None:
@@ -335,5 +400,7 @@ def detect(img: np.ndarray) -> CourtFit | None:
         if fit_score > best[0]:
             best = (fit_score, Hr)
     H = best[1]
+    if supported_lines(H, mask, textured) < MIN_LINES or unexplained_ratio(H, mask) > MAX_UNEXPLAINED:
+        return None
     score, visible = evaluate(H, mask, textured)
     return CourtFit(H=H, score=score, visible=visible)

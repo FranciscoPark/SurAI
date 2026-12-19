@@ -79,10 +79,14 @@ class BallDetector:
 
     def heatmaps(self, frames: list[np.ndarray]) -> np.ndarray:
         """3 BGR frames -> (3, INPUT_H, INPUT_W) probabilities."""
-        x = np.concatenate([self._prep(f) for f in frames])[None]
+        return self.heatmaps_batch([frames])[0]
+
+    def heatmaps_batch(self, triples: list[list[np.ndarray]]) -> np.ndarray:
+        """Several triples of BGR frames -> (B, 3, INPUT_H, INPUT_W) probabilities (faster than one by one)."""
+        x = np.stack([np.concatenate([self._prep(f) for f in t]) for t in triples])
         with self.torch.no_grad():
             out = self.model(self.torch.from_numpy(x).to(self.device))
-        return out[0].sigmoid()[0].float().cpu().numpy()
+        return out[0].sigmoid().float().cpu().numpy()
 
     def candidates(self, hm: np.ndarray, frame_shape: tuple[int, int]) -> list[tuple[float, float, float]]:
         """Blob centres above threshold as (x, y, score) in original pixel coordinates."""

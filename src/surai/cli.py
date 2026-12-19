@@ -16,7 +16,9 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--start", type=float, default=0.0, help="start time in seconds")
     a.add_argument("--duration", type=float, default=None, help="seconds to analyse (default: to the end)")
     a.add_argument("--player-model", choices=["nano", "small", "medium"], default="medium")
-    a.add_argument("--player-stride", type=int, default=1, help="run the player detector every N frames")
+    a.add_argument("--player-stride", type=int, default=2, help="run the player detector every N frames")
+    a.add_argument("--max-fps", type=float, default=30.0,
+                   help="analyse at most this many frames per second (60 fps videos use every 2nd frame); 0 = all")
     a.add_argument("--device", default="auto", help="auto, cpu, cuda or mps")
     a.add_argument("--ball-weights", default=None, help="local WASB weights file (default: download)")
     a.add_argument("--no-video", action="store_true", help="write only analysis.json")
@@ -32,7 +34,8 @@ def main(argv: list[str] | None = None) -> int:
         from .pipeline import analyze
 
         r = analyze(args.video, args.out, start=args.start, duration=args.duration,
-                    player_model=args.player_model, player_stride=args.player_stride, device=args.device,
+                    player_model=args.player_model, player_stride=args.player_stride,
+                    max_fps=args.max_fps or None, device=args.device,
                     ball_weights=args.ball_weights, render=not args.no_video,
                     reuse=args.reuse_detections)
         s = r["stats"]

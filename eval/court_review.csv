@@ -13,7 +13,7 @@ joon_e-TjkhkTg0U#4,correct,
 joon_e-TjkhkTg0U#5,correct,
 kata_rkjwKQN-8o0#0,correct,
 kata_rkjwKQN-8o0#1,correct,
-kata_rkjwKQN-8o0#2,wrong,camera framing changed inside the 4 s window; lines placed on the stands
+kata_rkjwKQN-8o0#2,reject,camera framing changes inside the 4 s window; correct output is "no court" (v0.2 drew lines on the stands)
 kata_rkjwKQN-8o0#3,correct,
 kata_rkjwKQN-8o0#4,correct,
 kata_rkjwKQN-8o0#5,correct,

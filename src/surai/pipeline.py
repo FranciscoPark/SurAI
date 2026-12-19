@@ -20,15 +20,19 @@ from .players import SLOTS, PlayerDetector, PlayerTracker, on_court_candidates
 from .render import Renderer
 from .video import Writer, iter_frames, probe
 
+BALL_BATCH = 4  # triples per WASB forward pass
+
 
 def analyze(video: str, out_dir: str, start: float = 0.0, duration: float | None = None,
-            player_model: str = "medium", player_stride: int = 1, device: str | None = None,
+            player_model: str = "medium", player_stride: int = 2, max_fps: float | None = 30.0,
+            device: str | None = None,
             ball_weights: str | None = None, render: bool = True, reuse: bool = False, log=None) -> dict:
     log = log or partial(print, flush=True)
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    info = probe(video, start, duration)
-    log(f"video: {info.width}x{info.height} @ {info.fps:.2f} fps, {info.n_frames} frames ({info.duration:.1f}s)")
+    info = probe(video, start, duration, max_fps)
+    log(f"video: {info.width}x{info.height} @ {info.source_fps:.2f} fps, analysing {info.n_frames} frames "
+        f"at {info.fps:.2f} fps ({info.duration:.1f}s)")
     timing = {}
 
     cache = out / "detections.pkl"
@@ -53,7 +57,14 @@ def analyze(video: str, out_dir: str, start: float = 0.0, duration: float | None
         players: list[dict] = []
         ball_cands: list[list] = []
         triple: list[np.ndarray] = []
+        batch: list[list[np.ndarray]] = []
         last_players = {s: None for s in SLOTS}
+
+        def flush_ball() -> None:
+            for hms in bdet.heatmaps_batch(batch):
+                ball_cands.extend(bdet.candidates(hm, (info.height, info.width)) for hm in hms)
+            batch.clear()
+
         n_seen = 0
         for i, frame in iter_frames(info):
             n_seen += 1
@@ -67,11 +78,14 @@ def analyze(video: str, out_dir: str, start: float = 0.0, duration: float | None
             players.append(dict(last_players))
             triple.append(frame)
             if len(triple) == 3:
-                hms = bdet.heatmaps(triple)
-                ball_cands += [bdet.candidates(hm, frame.shape[:2]) for hm in hms]
+                batch.append(triple)
                 triple = []
+                if len(batch) == BALL_BATCH:
+                    flush_ball()
             if n_seen % 300 == 0:
                 log(f"  {n_seen}/{info.n_frames} frames ({n_seen / (time.time() - t0):.1f} fps)")
+        if batch:
+            flush_ball()
         ball_cands += [[] for _ in triple]
         n = len(players)
         courts = courts[:n]
@@ -178,7 +192,8 @@ def _build_result(info, segments, players, ball_xy, interp, evs, rallies, n) -> 
     return {
         "version": __version__,
         "video": {"path": Path(info.path).name, "fps": fps, "width": info.width, "height": info.height,
-                  "start_s": round(info.start_frame / fps, 3), "frames": n},
+                  "start_s": round(info.start_frame / info.source_fps, 3), "frames": n,
+                  "source_fps": info.source_fps, "frame_step": info.step},
         "coordinates": "court metres: x across (0 = left doubles line seen from camera, 10.97 = right), "
                        "y along (0 = far baseline, 23.77 = near baseline); frames are relative to start_s",
         "court": court_json, "players": players_json,
