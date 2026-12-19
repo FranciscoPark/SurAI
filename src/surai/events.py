@@ -32,6 +32,7 @@ class Event:
     inside: bool | None = None  # bounce inside the doubles court
     speed_kmh: float | None = None  # rough ball speed just after a hit (ground-plane projection)
     serve: bool = False  # hit preceded by a toss above the head of a player near the baseline
+    shot_speed_kmh: float | None = None  # average ground speed from the hitter to the next bounce or hit
 
 
 def _direction_changes(xy: np.ndarray, k: int, min_move: float) -> list[tuple[int, float]]:
@@ -102,7 +103,30 @@ def detect_events(xy: np.ndarray, players: list[dict], courts: list, frame_heigh
                         and -BOUNCE_MARGIN_Y <= c[1] <= model.LENGTH + BOUNCE_MARGIN_Y):
                     continue  # far off this court (often a ball on the next court)
         events.append(ev)
+    _shot_speeds(events, players, fps)
     return events
+
+
+def _shot_speeds(events: list[Event], players: list[dict], fps: float, max_gap_s: float = 2.5) -> None:
+    """Average shot speed: ground distance from the hitter's feet to where the next event happens
+    (bounce position, or the next hitter's feet) divided by the time in between. The ball is on the
+    ground or near a player at both ends, so this avoids projecting a ball in the air."""
+    for a, b in zip(events, events[1:]):
+        if a.type != "hit" or not a.player or a.frame >= len(players):
+            continue
+        dt = (b.frame - a.frame) / fps
+        if not (0.15 <= dt <= max_gap_s):
+            continue
+        start = players[a.frame].get(a.player)
+        if start is None:
+            continue
+        if b.type == "bounce" and b.court is not None:
+            end = np.array(b.court)
+        elif b.type == "hit" and b.player and b.frame < len(players) and players[b.frame].get(b.player) is not None:
+            end = players[b.frame][b.player].court
+        else:
+            continue
+        a.shot_speed_kmh = round(float(np.linalg.norm(end - start.court) / dt * 3.6), 1)
 
 
 def _is_serve(xy: np.ndarray, t: int, det, fps: float) -> bool:

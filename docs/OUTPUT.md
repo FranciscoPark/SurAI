@@ -35,7 +35,10 @@
   "ball": {"columns": ["frame","x","y","interpolated"], "rows": [[12, 640.5, 300.2, 0], ...]},
   "events": [
     {"type": "hit", "frame": 97, "time_s": 3.23, "xy": [x, y], "court": [cx, cy], "player": "near_2",
-     "inside": null, "speed_kmh": 72.5},  // speed_kmh: 타구 직후 대략 속도(공중의 공을 바닥에 투영한 값)
+     "inside": null, "speed_kmh": 72.5, "shot_speed_kmh": 48.0},
+     // shot_speed_kmh: 친 사람 발 위치에서 다음 이벤트(바운스 위치 또는 다음 타구자 발 위치)까지의 바닥 거리 / 시간.
+     //   평균 속도라 실제 최고 속도보다 낮다. 다음 이벤트가 2.5초 안에 없으면 null.
+     // speed_kmh: 내부 판정용 대략값(공중의 공을 바닥에 투영해 먼 쪽 타구는 크게 틀림). 통계에는 shot_speed_kmh를 쓴다.
     {"type": "bounce", "frame": 120, "time_s": 4.0, "xy": [x, y], "court": [cx, cy], "player": null,
      "inside": true, "speed_kmh": null}
   ],
