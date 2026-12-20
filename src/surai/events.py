@@ -15,9 +15,12 @@ from .court import model
 from .court.model import project
 
 MIN_ANGLE = 40.0  # degrees of direction change
+GAP_FALLBACK = False  # use the nearest detection when the ball is missing k frames before/after
+MIN_MOVE_DIV = 130.0  # the ball must move at least frame_height / this per window
 WINDOW_S = 0.1  # seconds before/after used for direction estimation
 SERVE_CHECK_DIRECTION = False  # also require the served ball to head for the other side (tested: lowers recall)
 SERVE_ZONE_M = 2.5  # a server stands within this distance of the baseline (inside or behind)
+NET_ZONE_M = 0.0  # candidate: 1.5 drops bounces near the net (1 of 149 labelled bounces is); off until adopted
 BOUNCE_MARGIN_X = 2.5  # bounces further than this beside the doubles lines are dropped
 BOUNCE_MARGIN_Y = 5.0  # ... or further than this behind a baseline
 
@@ -39,8 +42,20 @@ def _direction_changes(xy: np.ndarray, k: int, min_move: float) -> list[tuple[in
     n = len(xy)
     out = []
     for t in range(k, n - k):
-        p0, p1, p2 = xy[t - k], xy[t], xy[t + k]
-        if np.isnan(p0[0]) or np.isnan(p1[0]) or np.isnan(p2[0]):
+        p1 = xy[t]
+        if np.isnan(p1[0]):
+            continue
+        p0, p2 = xy[t - k], xy[t + k]
+        if GAP_FALLBACK:
+            # The ball is often lost for a frame or two at the racket: use the nearest detection
+            # within 2k frames instead of skipping the turn.
+            if np.isnan(p0[0]):
+                p0 = next((xy[t - j] for j in range(k + 1, 2 * k + 1) if t - j >= 0 and not np.isnan(xy[t - j][0])),
+                          next((xy[t - j] for j in range(k - 1, 0, -1) if not np.isnan(xy[t - j][0])), p0))
+            if np.isnan(p2[0]):
+                p2 = next((xy[t + j] for j in range(k + 1, 2 * k + 1) if t + j < n and not np.isnan(xy[t + j][0])),
+                          next((xy[t + j] for j in range(k - 1, 0, -1) if not np.isnan(xy[t + j][0])), p2))
+        if np.isnan(p0[0]) or np.isnan(p2[0]):
             continue
         v1, v2 = p1 - p0, p2 - p1
         s1, s2 = np.linalg.norm(v1), np.linalg.norm(v2)
@@ -77,7 +92,7 @@ def _near_player(p: np.ndarray, players: dict) -> str | None:
 def detect_events(xy: np.ndarray, players: list[dict], courts: list, frame_height: int,
                   fps: float = 30.0) -> list[Event]:
     k = max(2, int(round(WINDOW_S * fps)))
-    min_move = frame_height / 130  # px the ball must travel in each window
+    min_move = frame_height / MIN_MOVE_DIV  # px the ball must travel in each window
     events = []
     for t, _ in _direction_changes(xy, k, min_move):
         p = xy[t]
@@ -99,6 +114,8 @@ def detect_events(xy: np.ndarray, players: list[dict], courts: list, frame_heigh
             ev.court = (float(c[0]), float(c[1]))
             if ev.type == "bounce":
                 ev.inside = bool(-0.05 <= c[0] <= model.WIDTH + 0.05 and -0.05 <= c[1] <= model.LENGTH + 0.05)
+                if abs(c[1] - model.NET_Y) < NET_ZONE_M:
+                    continue  # at the net: net-cord touches and tracking jumps across the tape, not bounces
                 if not (-BOUNCE_MARGIN_X <= c[0] <= model.WIDTH + BOUNCE_MARGIN_X
                         and -BOUNCE_MARGIN_Y <= c[1] <= model.LENGTH + BOUNCE_MARGIN_Y):
                     continue  # far off this court (often a ball on the next court)

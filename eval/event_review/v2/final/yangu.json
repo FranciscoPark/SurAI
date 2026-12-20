@@ -27,7 +27,10 @@
 "bounce": {
 "20": "in",
 "144": "in",
-"204": "in"
+"204": "in",
+"91": "?",
+"511": "?",
+"737": "?"
 },
 "ignore": [
 11,
@@ -45,5 +48,5 @@
 712,
 895
 ],
-"note": "Whole 30 s clip; candidates = permissive turns + pipeline events, judged from crops."
+"note": "Whole 30 s clip; candidates = permissive turns + pipeline events, judged from crops. | 2026-12-20: added far-court bounces missed in the first pass (checked from crops)."
 }

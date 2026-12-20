@@ -22,3 +22,7 @@ t_HHGnnQ9oJU,https://www.youtube.com/watch?v=-HHGnnQ9oJU,300,360,train,"Section 
 t_rkjwKQN-8o0,https://www.youtube.com/watch?v=rkjwKQN-8o0,120,150,train,"Dev KATA clip; held out as the validation video of ball fine-tuning."
 final_RxxPF5OlNl8,https://www.youtube.com/watch?v=RxxPF5OlNl8,300,600,validation,"김해시장기 마스터즈부 16강 (야메테니스). Second rally validation video; low, moving camera."
 final_Y_fKJSZIhmo,https://www.youtube.com/watch?v=Y_fKJSZIhmo,300,420,eval,"통영이순신장군배 마스터즈부 32강 (야메테니스). Used for the shot-speed plausibility check."
+L_LpbhmG2M0eQ,https://www.youtube.com/watch?v=LpbhmG2M0eQ,150,240,lock,"Locked final set: 실업 혼합복식 결승 (양구매치), broadcast camera."
+L_R_RS7l8swfY,https://www.youtube.com/watch?v=R_RS7l8swfY,150,240,lock,"Locked final set: 김해시장기 마스터즈부 32강 (야메테니스), clay, low camera."
+L_Qvj6NcZtyK0,https://www.youtube.com/watch?v=Qvj6NcZtyK0,150,240,lock,"Locked final set: 클럽 교류전 (오늘도 준수하게), indoor, phone camera behind baseline."
+L_BSk5onAeVpI,https://www.youtube.com/watch?v=BSk5onAeVpI,150,240,lock,"Locked final set: 배준영배 여고부 복식 (양구매치), broadcast camera."

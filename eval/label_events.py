@@ -53,7 +53,7 @@ def sheets(args) -> None:
     rows = []
     for k, t in enumerate(cands):
         x, y = (int(v) for v in xy[t])
-        call = next((calls[f] for f in range(t - 3, t + 4) if f in calls), "-")
+        call = "" if args.blind else next((calls[f] for f in range(t - 3, t + 4) if f in calls), "-")
         row = []
         for d in ((0,) if args.compact else (-4, 0, 4)):
             fr = frames.get(t + d)
@@ -98,7 +98,7 @@ def save(args) -> None:
            "ignore": [t for t, c in zip(cands, letters) if c == "u"],
            "none": [t for t, c in zip(cands, letters) if c == "n"],
            "note": "Training labels: every permissive track turn judged from 3-frame crops."}
-    out = ROOT / "eval" / "event_review" / "v2" / "train" / f"{args.name}.json"
+    out = ROOT / "eval" / "event_review" / "v2" / args.split / f"{args.name}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     json.dump(lab, open(out, "w"), indent=0)
     print(args.name, "hits", len(lab["hit"]), "bounces", len(lab["bounce"]), "none", len(lab["none"]),
@@ -112,6 +112,7 @@ def main() -> int:
     a.add_argument("analysis")
     a.add_argument("video")
     a.add_argument("--out", required=True)
+    a.add_argument("--blind", action="store_true", help="hide the pipeline's call (for evaluation labels)")
     a.add_argument("--compact", action="store_true", help="one crop (with track) per candidate, 30 per sheet")
     a.add_argument("--from", dest="from_s", type=float, default=0.0)
     a.add_argument("--to", dest="to_s", type=float, default=1e9)
@@ -119,6 +120,7 @@ def main() -> int:
     b.add_argument("dir")
     b.add_argument("--letters", required=True)
     b.add_argument("--name", required=True)
+    b.add_argument("--split", default="train", help="train, or lock for the locked final set")
     args = ap.parse_args()
     (sheets if args.cmd == "sheets" else save)(args)
     return 0

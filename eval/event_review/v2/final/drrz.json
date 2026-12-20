@@ -27,7 +27,8 @@
 "72": "in",
 "238": "in",
 "482": "in",
-"848": "in"
+"848": "in",
+"629": "?"
 },
 "ignore": [
 92,
@@ -46,5 +47,5 @@
 766,
 772
 ],
-"note": "Whole 30 s clip. 709-772: a player bouncing the ball by hand before serving (ignored)."
+"note": "Whole 30 s clip. 709-772: a player bouncing the ball by hand before serving (ignored). | 2026-12-20: added far-court bounces missed in the first pass (checked from crops)."
 }

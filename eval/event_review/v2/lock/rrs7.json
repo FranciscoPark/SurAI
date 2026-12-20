@@ -1,0 +1,28 @@
+{
+"analysis_path": "/Users/jyp/surai-data/outputs/lock/L_R_RS7l8swfY/analysis.json",
+"video_path": "/Users/jyp/surai-data/videos/lock/L_R_RS7l8swfY.mp4",
+"segments": [
+[
+0,
+10000000
+]
+],
+"hit": [
+898,
+985,
+1872,
+2502,
+2566,
+2570
+],
+"bounce": {
+"886": "?",
+"891": "?",
+"1086": "?",
+"2482": "?",
+"2486": "?"
+},
+"ignore": [],
+"none": [],
+"note": "Training labels: every permissive track turn judged from 3-frame crops."
+}

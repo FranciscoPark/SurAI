@@ -29,7 +29,9 @@
 "2543": "?",
 "2612": "?",
 "2672": "?",
-"2687": "?"
+"2687": "?",
+"330": "?",
+"839": "?"
 },
 "ignore": [
 167,
@@ -60,5 +62,5 @@
 2147,
 2409
 ],
-"note": "Bounce-only set. Far-court bounces too small to judge reliably are ignored (not counted either way)."
+"note": "Bounce-only set. Far-court bounces too small to judge reliably are ignored (not counted either way). | 2026-12-20: added far-court bounces missed in the first pass (checked from crops)."
 }
