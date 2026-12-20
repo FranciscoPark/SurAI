@@ -14,10 +14,10 @@ import numpy as np
 from .court import model
 from .court.model import project
 
-MIN_ANGLE = 40.0  # degrees of direction change
+MIN_ANGLE = 25.0  # degrees of direction change (v0.8: 40 -> 25)
 GAP_FALLBACK = False  # use the nearest detection when the ball is missing k frames before/after
 MIN_MOVE_DIV = 130.0  # the ball must move at least frame_height / this per window
-WINDOW_S = 0.1  # seconds before/after used for direction estimation
+WINDOW_S = 0.07  # seconds before/after used for direction estimation (v0.8: 0.1 -> 0.07)
 SERVE_CHECK_DIRECTION = False  # also require the served ball to head for the other side (tested: lowers recall)
 SERVE_ZONE_M = 2.5  # a server stands within this distance of the baseline (inside or behind)
 NET_ZONE_M = 0.0  # candidate: 1.5 drops bounces near the net (1 of 149 labelled bounces is); off until adopted

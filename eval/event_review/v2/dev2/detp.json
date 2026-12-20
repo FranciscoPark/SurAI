@@ -1,0 +1,54 @@
+{
+"analysis_path": "/Users/jyp/surai-data/outputs/f_final_-DETPuLqGGs_200-290/analysis.json",
+"video_path": "/Users/jyp/surai-data/videos/final_-DETPuLqGGs_200-290.mp4",
+"segments": [
+[
+0,
+10000000
+]
+],
+"hit": [
+48,
+125,
+215,
+245,
+287,
+318,
+395,
+560,
+572,
+604,
+626,
+747,
+851,
+1191
+],
+"bounce": {
+"35": "?",
+"198": "?",
+"277": "?",
+"355": "?",
+"363": "?",
+"549": "?",
+"648": "?",
+"659": "?",
+"803": "?",
+"1026": "?",
+"1180": "?",
+"1197": "?",
+"1224": "?",
+"1248": "?",
+"1256": "?",
+"1261": "?"
+},
+"ignore": [],
+"none": [
+1272,
+1289,
+1296,
+1301,
+1310,
+1314
+],
+"note": "Training labels: every permissive track turn judged from 3-frame crops."
+}

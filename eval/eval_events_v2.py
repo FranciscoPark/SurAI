@@ -109,7 +109,7 @@ def score_file(lab: dict, r: dict) -> dict:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--set", default="final", choices=["final", "tune", "lock", "train"])
+    ap.add_argument("--set", default="final", choices=["final", "tune", "lock", "train", "dev2"])
     ap.add_argument("--tag", required=True)
     ap.add_argument("--event-model", default=None)
     ap.add_argument("--player-model", default=None, help="re-run detection with this player model (nano/small)")
