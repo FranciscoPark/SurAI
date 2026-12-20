@@ -42,7 +42,7 @@ def video_for(analysis: str) -> Path:
     raise KeyError(analysis)
 
 
-def run(analysis: str, tag: str, player_model: str | None = None) -> dict:
+def run(analysis: str, tag: str, player_model: str | None = None, event_model: str | None = None) -> dict:
     out = DATA / "eval" / "ev2" / "runs" / tag / analysis
     out.mkdir(parents=True, exist_ok=True)
     if player_model:
@@ -50,7 +50,8 @@ def run(analysis: str, tag: str, player_model: str | None = None) -> dict:
         return analyze(str(video_for(analysis)), str(out), render=False, reuse=(out / "detections.pkl").exists(),
                        player_model=player_model, log=lambda *a, **k: None)
     shutil.copy(DATA / "outputs" / analysis / "detections.pkl", out / "detections.pkl")
-    return analyze(str(video_for(analysis)), str(out), render=False, reuse=True, log=lambda *a, **k: None)
+    return analyze(str(video_for(analysis)), str(out), render=False, reuse=True, log=lambda *a, **k: None,
+                   event_model=event_model)
 
 
 def score_file(lab: dict, r: dict) -> dict:
@@ -94,13 +95,14 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--set", default="final", choices=["final", "tune"])
     ap.add_argument("--tag", required=True)
+    ap.add_argument("--event-model", default=None)
     ap.add_argument("--player-model", default=None, help="re-run detection with this player model (nano/small)")
     args = ap.parse_args()
     totals = {"hit": [0, 0, 0], "bounce": [0, 0, 0], "inout": [0, 0]}
     report = {}
     for p in sorted((ROOT / "eval" / "event_review" / "v2" / args.set).glob("*.json")):
         lab = json.load(open(p))
-        r = run(lab["analysis"], args.tag, args.player_model)
+        r = run(lab["analysis"], args.tag, args.player_model, args.event_model)
         rep = score_file(lab, r)
         report[p.stem] = rep
         for k in ("hit", "bounce"):

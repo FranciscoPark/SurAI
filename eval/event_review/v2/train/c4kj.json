@@ -1,0 +1,47 @@
+{
+"analysis_path": "/Users/jyp/surai-data/outputs/trn/t_C4KJQoUuxyA/analysis.json",
+"video_path": "/Users/jyp/surai-data/videos/train/t_C4KJQoUuxyA.mp4",
+"segments": [
+[
+0,
+10000000
+]
+],
+"hit": [
+173,
+897,
+917,
+1021,
+1328,
+1627
+],
+"bounce": {
+"913": "?"
+},
+"ignore": [
+69,
+91,
+97,
+229,
+237,
+255,
+836,
+982,
+1121,
+1133,
+1196,
+1211,
+1221,
+1272,
+1381,
+1498,
+1510,
+1583,
+1587,
+1655,
+1664,
+1688
+],
+"none": [],
+"note": "Training labels: every permissive track turn judged from 3-frame crops."
+}

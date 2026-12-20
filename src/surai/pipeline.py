@@ -26,7 +26,8 @@ BALL_BATCH = 4  # triples per WASB forward pass
 def analyze(video: str, out_dir: str, start: float = 0.0, duration: float | None = None,
             player_model: str = "medium", player_stride: int = 2, max_fps: float | None = 30.0,
             device: str | None = None,
-            ball_weights: str | None = None, render: bool = True, reuse: bool = False, log=None) -> dict:
+            ball_weights: str | None = None, render: bool = True, reuse: bool = False, log=None,
+            event_model: str | None = None) -> dict:
     log = log or partial(print, flush=True)
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -105,6 +106,14 @@ def analyze(video: str, out_dir: str, start: float = 0.0, duration: float | None
     evs = events_mod.detect_events(ball_xy, players, courts, info.height, info.fps)
     rallies = events_mod.detect_rallies(evs, info.fps, n)
     result = _build_result(info, segments, players, ball_xy, interp, evs, rallies, n)
+    if event_model:
+        from . import event_model as em
+
+        refined = em.refine(result, video, em.load(event_model))
+        evs = [events_mod.Event(**{k: (tuple(v) if isinstance(v, list) else v) for k, v in e.items()
+                                   if k != "time_s"}) for e in refined]
+        rallies = events_mod.detect_rallies(evs, info.fps, n)
+        result = _build_result(info, segments, players, ball_xy, interp, evs, rallies, n)
     timing["events_s"] = time.time() - t0
 
     if render:

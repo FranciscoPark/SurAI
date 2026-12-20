@@ -28,6 +28,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from surai.event_model import turns  # noqa: E402
 from surai.render import draw_court  # noqa: E402
 from surai.video import iter_frames, probe  # noqa: E402
 
@@ -82,27 +83,6 @@ def sheets(args) -> None:
                     0.7, (255, 255, 255), 2)
         cv2.imwrite(str(out / f"win_{w:05d}.jpg"), img)
     print("windows", len(wanted), "->", out)
-
-
-def turns(xy: np.ndarray, k: int = 2, min_angle: float = 20.0, min_move: float = 1.0) -> list[int]:
-    """Permissive direction changes of the ball track (much looser than the pipeline's)."""
-    out = []
-    for t in range(k, len(xy) - k):
-        p0, p1, p2 = xy[t - k], xy[t], xy[t + k]
-        if np.isnan(p0[0]) or np.isnan(p1[0]) or np.isnan(p2[0]):
-            continue
-        v1, v2 = p1 - p0, p2 - p1
-        s1, s2 = np.linalg.norm(v1), np.linalg.norm(v2)
-        if s1 < min_move or s2 < min_move:
-            continue
-        ang = np.degrees(np.arccos(np.clip(np.dot(v1, v2) / (s1 * s2), -1, 1)))
-        if ang >= min_angle:
-            out.append((t, ang))
-    kept = []
-    for t, _a in sorted(out, key=lambda e: -e[1]):
-        if all(abs(t - u) > 3 for u in kept):
-            kept.append(t)
-    return sorted(kept)
 
 
 def candidates(args) -> None:

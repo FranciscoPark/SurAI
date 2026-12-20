@@ -22,6 +22,8 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--device", default="auto", help="auto, cpu, cuda or mps")
     a.add_argument("--ball-weights", default=None, help="local WASB weights file (default: download)")
     a.add_argument("--no-video", action="store_true", help="write only analysis.json")
+    a.add_argument("--event-model", default=None,
+                   help="learned hit/bounce classifier (pickle from train/event_classifier.py); off by default")
     a.add_argument("--reuse-detections", action="store_true",
                    help="reuse OUT/detections.pkl from an earlier run (re-run only tracking, events and rendering)")
 
@@ -37,7 +39,7 @@ def main(argv: list[str] | None = None) -> int:
                     player_model=args.player_model, player_stride=args.player_stride,
                     max_fps=args.max_fps or None, device=args.device,
                     ball_weights=args.ball_weights, render=not args.no_video,
-                    reuse=args.reuse_detections)
+                    reuse=args.reuse_detections, event_model=args.event_model)
         s = r["stats"]
         print(f"rallies {s['rallies']}, rally shots {s['rally_shots']}, rally bounces {s['rally_bounces']}, "
               f"ball visible {s['ball_visible_ratio']:.0%}, court found {s['court_found_ratio']:.0%}")
